@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Estética Vehicular y Lavadero Fenix</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { background:#0a0a0a; color:#fff; font-family:Arial, sans-serif; margin:0; padding:20px; }
+    h1 { text-align:center; }
+    .card { background:#111; border-radius:16px; padding:20px; max-width:500px; margin:auto; }
+    .btn { padding:10px 14px; border-radius:10px; border:none; margin:4px; }
+    .btn-active { background:#ff6600; color:#000; }
+    .btn-inactive { background:#222; color:#fff; }
+    .row { display:flex; justify-content:space-between; align-items:center; margin:10px 0; border-bottom:1px solid #222; padding-bottom:6px; }
+    .total { font-size:28px; text-align:center; margin-top:20px; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>🔥 Estética Vehicular y Lavadero Fenix</h1>
+    <p style="text-align:center;color:#aaa;">Presupuestador rápido</p>
+
+    <div style="text-align:center;">
+      <button class="btn btn-active" onclick="setVehiculo('Auto')">Auto</button>
+      <button class="btn btn-inactive" onclick="setVehiculo('Camioneta')">Camioneta</button>
+      <button class="btn btn-inactive" onclick="setVehiculo('Moto')">Moto</button>
+    </div>
+
+    <div id="lista"></div>
+
+    <div class="total">
+      Total: $<span id="total">0</span>
+    </div>
+
+    <button class="btn btn-active" style="width:100%;margin-top:10px;" onclick="enviarWhatsApp()">
+      Enviar por WhatsApp
+    </button>
+  </div>
+
+<script>
+let vehiculo = "Auto";
+
+const preciosBase = {
+  Auto: 18000,
+  Camioneta: 22000,
+  Moto: 8000
+};
+
+const servicios = [
+  { nombre: "Lavado premium", precio: () => preciosBase[vehiculo] },
+  { nombre: "Limpieza de motor", precio: 10000 },
+  { nombre: "Limpieza interior con tapizados", precio: 80000 },
+  { nombre: "Abrillantado", precio: 130000 },
+  { nombre: "Corrección de rayas", precio: 200000 },
+  { nombre: "Tratamiento cerámico", precio: 320000 },
+  { nombre: "Aclarado de cristales", precio: 5000 },
+  { nombre: "Limpieza de insignias y marcos", precio: 1000 },
+  { nombre: "Sellado antilluvia", precio: 3000 },
+  { nombre: "Encerado premium", precio: 8000 },
+  { nombre: "Tapizados específicos", precio: 20000 }
+];
+
+let seleccion = {};
+
+function setVehiculo(v) {
+  vehiculo = v;
+  render();
+}
+
+function render() {
+  const lista = document.getElementById("lista");
+  lista.innerHTML = "";
+  let total = 0;
+
+  servicios.forEach((s, i) => {
+    const precio = typeof s.precio === "function" ? s.precio() : s.precio;
+    const activo = seleccion[i];
+
+    if (activo) total += precio;
+
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `
+      <span>${s.nombre}</span>
+      <span>
+        $${precio.toLocaleString()}
+        <input type="checkbox" ${activo ? "checked" : ""} onchange="toggle(${i})">
+      </span>
+    `;
+    lista.appendChild(row);
+  });
+
+  document.getElementById("total").innerText = total.toLocaleString();
+}
+
+function toggle(i) {
+  seleccion[i] = !seleccion[i];
+  render();
+}
+
+function enviarWhatsApp() {
+  let texto = "Presupuesto Estética Vehicular y Lavadero Fenix:%0A";
+  let total = 0;
+
+  servicios.forEach((s, i) => {
+    if (seleccion[i]) {
+      const precio = typeof s.precio === "function" ? s.precio() : s.precio;
+      texto += "- " + s.nombre + " $"+precio+"%0A";
+      total += precio;
+    }
+  });
+
+  texto += "%0ATotal: $" + total;
+  window.open("https://wa.me/?text=" + texto, "_blank");
+}
+
+render();
+</script>
+
+</body>
+</html>
